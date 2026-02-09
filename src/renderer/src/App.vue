@@ -8,41 +8,64 @@
       </span>
     </div>
 
-    <div class="player-input-box">
-      <input
-        v-model="nickname"
-        type="text"
-        placeholder="Wpisz nick..."
-        :disabled="searchedNickname != ''"
-        @keydown.enter="searchUser"
-      />
-    </div>
+    <div class="input-actions">
+      <div class="input-box">
+        <input
+          v-if="presenceMode == 'activity'"
+          v-model="usernameInputValue"
+          type="text"
+          placeholder="Wpisz nick..."
+          :disabled="searchedUsername != ''"
+          @keydown.enter="onSearchInput"
+        />
 
-    <div class="action-buttons">
-      <button class="action" @click="searchUser">Szukaj</button>
-      <button class="action" @click="resetPresence">Resetuj</button>
-      <button class="action" @click="exit">Wyjdź</button>
+        <input
+          v-else
+          v-model="editorInputValue"
+          type="text"
+          placeholder="Wpisz nazwę scenerii..."
+          :disabled="searchedEditorValue != ''"
+          @keydown.enter="onSearchInput"
+        />
+
+        <select name="presence-mode" id="presence-mode" v-model="presenceMode">
+          <option value="activity">Online</option>
+          <option value="editor">Edytor</option>
+        </select>
+      </div>
+
+      <div class="action-buttons">
+        <button class="action" @click="onSearchInput">Start</button>
+        <button class="action" @click="stopPresence">Stop</button>
+        <button class="action" @click="resetPresence">Reset</button>
+        <button class="action" @click="exitApp">Wyjdź</button>
+      </div>
     </div>
 
     <div class="presence-status">
       <div class="connection" :data-error="errorMsg != ''" :data-connected="connection">
         <span v-if="errorMsg != ''"> Błąd podczas łączenia z Discordem ({{ errorMsg }}) </span>
-        <span v-else-if="connection == 'not-connected'">Brak połączenia z Discordem</span>
-        <span v-else> Połączenie z Discordem aktywne (użytkownik: {{ discordUsername }}) </span>
+
+        <span v-else-if="connection == 'not-connected'"> Brak połączenia z Discordem </span>
+
+        <span v-else>Połączono z klientem Discorda!</span>
       </div>
 
       <div v-if="activityType == 'driver'" class="driver">Maszynista: {{ activityUser }}</div>
 
-      <div v-else-if="activityType == 'dispatcher'" class="dispatcher">
-        Dyżurny: {{ activityUser }}
+      <div v-else-if="activityType == 'dispatcher'" class="dispatcher">Dyżurny: {{ activityUser }}</div>
+
+      <div v-else-if="activityType == 'editor'">
+        Edytor: <i>{{ searchedEditorValue }} </i>...
       </div>
 
       <div v-else-if="activityType == 'not-found'">
-        Oczekiwanie na gracza <i>{{ searchedNickname }}</i
-        >...
+        Oczekiwanie na gracza <i>{{ searchedUsername }} </i>...
       </div>
 
-      <div v-else>Brak informacji o użytkowniku</div>
+      <div v-else>
+        Wpisz {{ presenceMode == 'activity' ? 'nick TD2' : 'nazwę edytowanej scenerii' }} i wybierz "Start"!
+      </div>
     </div>
   </div>
 </template>
@@ -51,10 +74,15 @@
 import { Ref, ref } from 'vue'
 import icon from '../../../resources/icon.png'
 import { version } from '../../../package.json'
-import { ActivityType, Connection } from '../../shared/types/common'
+import { ActivityType, Connection, PresenceMode } from '../../shared/types/common'
 
-const nickname = ref('')
-const searchedNickname = ref('')
+const usernameInputValue = ref('')
+const searchedUsername = ref('')
+
+const editorInputValue = ref('')
+const searchedEditorValue = ref('')
+
+const presenceMode = ref<PresenceMode>('activity')
 
 const discordUsername = ref('')
 const connection = ref('not-connected') as Ref<Connection>
@@ -74,7 +102,13 @@ window.electron.ipcRenderer.on('activity', (_event, args) => {
 window.electron.ipcRenderer.on('saved-playername', (_event, args) => {
   console.log('Saved player name:', args[0])
 
-  nickname.value = args[0]
+  usernameInputValue.value = args[0]
+})
+
+window.electron.ipcRenderer.on('saved-editor-value', (_event, args) => {
+  console.log('Saved editor mode value:', args[0])
+
+  editorInputValue.value = args[0]
 })
 
 window.electron.ipcRenderer.on('connection', (_event, args) => {
@@ -90,30 +124,42 @@ window.electron.ipcRenderer.on('discord-username', (_event, args) => {
   discordUsername.value = args[0]
 })
 
-async function fetchPlayerData() {
-  if (searchedNickname.value == '') return
-
-  window.presence.startPresence(searchedNickname.value)
-}
-
-function searchUser() {
-  if (searchedNickname.value == nickname.value) return
-
-  searchedNickname.value = nickname.value
-  fetchPlayerData()
+function onSearchInput() {
+  if (presenceMode.value == 'activity') {
+    searchedUsername.value = usernameInputValue.value
+    window.presence.startPresence(searchedUsername.value, false)
+  } else {
+    searchedEditorValue.value = editorInputValue.value
+    window.presence.startPresence(searchedEditorValue.value, true)
+  }
 }
 
 function resetPresence() {
-  if (searchedNickname.value == '') return
+  if (presenceMode.value == 'activity') {
+    searchedUsername.value = ''
+    usernameInputValue.value = ''
+  } else {
+    searchedEditorValue.value = ''
+    editorInputValue.value = ''
+  }
 
-  searchedNickname.value = ''
-  nickname.value = ''
+  if (connection.value == 'connected') {
+    window.presence.resetPresence()
+  }
+}
+
+function stopPresence() {
+  if (connection.value != 'connected') return
 
   window.presence.resetPresence()
 }
 
-function exit() {
+function exitApp() {
   window.context.exitApp()
+}
+
+function hideApp() {
+  window.context.hideApp()
 }
 </script>
 
@@ -133,19 +179,30 @@ function exit() {
   margin-bottom: 1em;
 }
 
-.player-input-box {
-  margin-bottom: 1em;
+.input-actions {
+  display: flex;
+  flex-direction: column;
+
+  margin: 0 auto;
+  width: 320px;
+  gap: 1em;
+}
+
+.input-box {
+  display: flex;
+  gap: 0.25em;
 }
 
 .action-buttons {
-  display: flex;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+
   gap: 0.5em;
 }
 
 .presence-status {
-  margin-top: 1em;
   min-height: 60px;
+  padding: 1em;
 }
 
 .connection[data-connected='connected'] {

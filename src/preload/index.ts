@@ -6,11 +6,13 @@ if (process.contextIsolated) {
     contextBridge.exposeInMainWorld('electron', electronAPI)
 
     contextBridge.exposeInMainWorld('context', {
-      exitApp: () => ipcRenderer.send('exitApp')
+      exitApp: () => ipcRenderer.send('exitApp'),
+      hideApp: () => ipcRenderer.send('hideApp')
     })
 
     contextBridge.exposeInMainWorld('presence', {
-      startPresence: (playerName: string) => ipcRenderer.send('startPresence', [playerName]),
+      startPresence: (playerName: string, isEditor: boolean) =>
+        ipcRenderer.send('startPresence', [playerName, isEditor ? 'editor' : 'online']),
       resetPresence: () => ipcRenderer.send('resetPresence')
     })
   } catch (error) {

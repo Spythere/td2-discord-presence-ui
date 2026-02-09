@@ -30,14 +30,16 @@ async function initPresence() {
   mainWindow.webContents.send('discord-username', [PresenceManager.client.user?.username ?? ''])
 }
 
-async function startPresence(currentPlayerName: string) {
+async function startPresence(value: string, isEditor: boolean) {
   console.log('presence: start')
 
-  updatePresence(currentPlayerName)
-  await settings.set('playerName', currentPlayerName)
+  updatePresence(value, isEditor)
+
+  if (isEditor) await settings.set('editorValue', value)
+  else await settings.set('playerName', value)
 
   if (interval != null) clearInterval(interval)
-  interval = setInterval(() => updatePresence(currentPlayerName), 10000)
+  interval = setInterval(() => updatePresence(value, isEditor), 10000)
 }
 
 async function stopPresence() {
@@ -60,24 +62,31 @@ async function stopPresence() {
   }
 }
 
-async function updatePresence(currentPlayerName: string) {
-  console.log('presence: update ' + currentPlayerName)
+async function updatePresence(value: string, isEditor: boolean) {
+  console.log('presence: update ' + value)
 
-  try {
-    if (firstRun) {
-      mainWindow.webContents.send('activity', ['searching', ''])
-      firstRun = false
-    }
-
-    const data = (await fetchPresenceData(currentPlayerName)).data
-
-    const activityMode = await PresenceManager.setPlayerActivity(data)
-
+  if (isEditor) {
+    console.log('presence: editor mode')
+    await PresenceManager.setEditorActivity(value)
     mainWindow.webContents.send('connection', ['connected'])
-    mainWindow.webContents.send('activity', [activityMode[0], activityMode[1]])
-  } catch (error) {
-    mainWindow.webContents.send('connection', ['error', error])
-    console.error('Presence: error occured!', error)
+    mainWindow.webContents.send('activity', ['editor'])
+  } else {
+    try {
+      if (firstRun) {
+        mainWindow.webContents.send('activity', ['searching', ''])
+        firstRun = false
+      }
+
+      const data = (await fetchPresenceData(value)).data
+
+      const activityMode = await PresenceManager.setPlayerActivity(data)
+
+      mainWindow.webContents.send('connection', ['connected'])
+      mainWindow.webContents.send('activity', [activityMode[0], activityMode[1]])
+    } catch (error) {
+      mainWindow.webContents.send('connection', ['error', error])
+      console.error('Presence: error occured!', error)
+    }
   }
 }
 
@@ -121,10 +130,16 @@ function createWindow(): void {
     mainWindow.show()
 
     const savedPlayerName = await settings.get('playerName')
+    const savedEditorValue = await settings.get('editorValue')
 
     if (savedPlayerName) {
       console.log('Saved player name', savedPlayerName)
       mainWindow.webContents.send('saved-playername', [savedPlayerName])
+    }
+
+    if (savedEditorValue) {
+      console.log('Saved editor value', savedEditorValue)
+      mainWindow.webContents.send('saved-editor-value', [savedEditorValue])
     }
   })
 
@@ -167,8 +182,10 @@ app.whenReady().then(() => {
         await initPresence()
       }
 
+      const isEditorMode = args[1] === 'editor'
+
       const currentPlayerName = args[0]
-      startPresence(currentPlayerName)
+      startPresence(currentPlayerName, isEditorMode)
     } catch (error) {
       mainWindow.webContents.send('connection', ['error', error])
       console.log(error)
@@ -181,6 +198,10 @@ app.whenReady().then(() => {
 
   ipcMain.on('exitApp', () => {
     app.quit()
+  })
+
+  ipcMain.on('hideApp', () => {
+    mainWindow.hide()
   })
 
   createWindow()

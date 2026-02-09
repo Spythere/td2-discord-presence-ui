@@ -45,7 +45,8 @@ ul {
 }
 
 input,
-button {
+button,
+select {
   padding: 0.5em;
   border: none;
   outline: none;
@@ -53,7 +54,7 @@ button {
   font-size: 1em;
 }
 
-input {
+input, select {
   background-color: var(--color-background-soft);
 }
 

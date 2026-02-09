@@ -50,6 +50,26 @@ export abstract class PresenceManager {
     this.lastPlayerName = ''
   }
 
+  static async setEditorActivity(value: string) {
+    if (!this.client || !this.client.user) throw 'Discord disconnected'
+
+    await this.client.setActivity({
+      details: 'Tryb edytora',
+      state: `Edytuje scenerię: ${value}`,
+      largeImageKey: 'td2',
+      largeImageText: 'Train Driver 2',
+      smallImageKey: 'driver',
+      smallImageText: 'Tryb edytora',
+      startTimestamp: new Date(),
+      buttons: [
+        {
+          label: 'Stacjownik',
+          url: encodeURI('https://stacjownik-td2.spythere.eu')
+        }
+      ]
+    })
+  }
+
   static async setPlayerActivity(activityData: PlayerActivity): Promise<[ActivityType, string]> {
     if (!this.client || !this.client.user) throw 'Discord disconnected'
 
@@ -77,9 +97,7 @@ export abstract class PresenceManager {
             : `${driver.trainNo} - brak rozkładu jazdy`
           : `${driver.driverName} | prowadzi: ${driver.stockString.split(';')[0]}`
 
-      const startTimestamp = timetable
-        ? new Date(timetable.stopList[0].departureRealTimestamp)
-        : this.startDate
+      const startTimestamp = timetable ? new Date(timetable.stopList[0].departureRealTimestamp) : this.startDate
 
       await this.client.setActivity({
         details,
@@ -92,9 +110,7 @@ export abstract class PresenceManager {
         buttons: [
           {
             label: timetable ? 'Szczegółowy rozkład jazdy' : 'Informacje o maszyniście',
-            url: encodeURI(
-              `https://stacjownik-td2.spythere.eu/trains?trainId=${driver.driverName}${driver.trainNo}`
-            )
+            url: encodeURI(`https://stacjownik-td2.spythere.eu/trains?trainId=${driver.driverName}${driver.trainNo}`)
           }
         ]
       })
