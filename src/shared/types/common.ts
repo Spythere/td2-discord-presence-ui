@@ -1,5 +1,6 @@
-export type ActivityType = 'idle' | 'searching' | 'driver' | 'dispatcher' | 'not-found'
+export type ActivityType = 'idle' | 'searching' | 'driver' | 'dispatcher' | 'not-found' | 'editor'
 export type Connection = 'connected' | 'error' | 'not-connected'
+export type PresenceMode = 'activity' | 'editor'
 
 export interface PlayerActivity {
   driver: Driver | null

@@ -3,7 +3,25 @@
   --color-background-soft: #222222;
   --color-background-mute: #282828;
 
+  --color-primary: #4584e2;
+  --color-primary-lighter: #6798e1;
   --color-text: white;
+}
+
+@font-face {
+  font-display: swap;
+  font-family: 'Rubik';
+  font-style: normal;
+  font-weight: 500;
+  src: url('./fonts/rubik-regular.woff2') format('woff2');
+}
+
+@font-face {
+  font-display: swap;
+  font-family: 'Rubik';
+  font-style: normal;
+  font-weight: 700;
+  src: url('./fonts/rubik-bold.woff2') format('woff2');
 }
 
 body {
@@ -16,20 +34,14 @@ body {
   color: var(--color-text);
   background: var(--color-background);
   user-select: none;
-}
 
-@font-face {
   font-family: 'Rubik';
-  src: url('./fonts/Rubik-Regular.ttf');
 }
 
 *,
 *::before,
 *::after {
   box-sizing: border-box;
-  margin: 0;
-  font-weight: normal;
-  font-family: 'Rubik';
 }
 
 *:focus-visible {
@@ -40,12 +52,9 @@ ul {
   list-style: none;
 }
 
-#app {
-  line-height: 30px;
-}
-
 input,
-button {
+button,
+select {
   padding: 0.5em;
   border: none;
   outline: none;
@@ -53,7 +62,8 @@ button {
   font-size: 1em;
 }
 
-input {
+input,
+select {
   background-color: var(--color-background-soft);
 }
 
@@ -62,13 +72,16 @@ button {
 }
 
 button.action {
-  background-color: lightblue;
-  color: black;
+  background-color: var(--color-primary);
+  font-weight: bold;
 }
 
-button.action:hover {
-  background-color: #c8e8f3;
-  color: black;
+button.action:disabled {
+  opacity: 0.75;
+}
+
+button.action:not(:disabled):hover {
+  background-color: var(--color-primary-lighter);
 }
 
 input:focus {

@@ -50,6 +50,26 @@ export abstract class PresenceManager {
     this.lastPlayerName = ''
   }
 
+  static async setEditorActivity(value: string) {
+    if (!this.client || !this.client.user) throw 'Discord disconnected'
+
+    await this.client.setActivity({
+      details: 'Tryb edytora',
+      state: `Edytuje scenerię: ${value}`,
+      largeImageKey: 'td2-logo-new',
+      largeImageText: 'Train Driver 2',
+      smallImageKey: 'editor',
+      smallImageText: 'Tryb edytora',
+      startTimestamp: new Date(),
+      buttons: [
+        {
+          label: 'Stacjownik',
+          url: encodeURI('https://stacjownik-td2.spythere.eu')
+        }
+      ]
+    })
+  }
+
   static async setPlayerActivity(activityData: PlayerActivity): Promise<[ActivityType, string]> {
     if (!this.client || !this.client.user) throw 'Discord disconnected'
 
@@ -77,14 +97,12 @@ export abstract class PresenceManager {
             : `${driver.trainNo} - brak rozkładu jazdy`
           : `${driver.driverName} | prowadzi: ${driver.stockString.split(';')[0]}`
 
-      const startTimestamp = timetable
-        ? new Date(timetable.stopList[0].departureRealTimestamp)
-        : this.startDate
+      const startTimestamp = timetable ? new Date(timetable.stopList[0].departureRealTimestamp) : this.startDate
 
       await this.client.setActivity({
         details,
         state: `${stationName} ${driverPosition}`,
-        largeImageKey: 'td2',
+        largeImageKey: 'td2-logo-new',
         largeImageText: 'Train Driver 2',
         smallImageKey: 'driver',
         smallImageText: 'Tryb maszynisty',
@@ -92,9 +110,7 @@ export abstract class PresenceManager {
         buttons: [
           {
             label: timetable ? 'Szczegółowy rozkład jazdy' : 'Informacje o maszyniście',
-            url: encodeURI(
-              `https://stacjownik-td2.spythere.eu/trains?trainId=${driver.driverName}${driver.trainNo}`
-            )
+            url: encodeURI(`https://stacjownik-td2.spythere.eu/trains?trainId=${driver.driverName}${driver.trainNo}`)
           }
         ]
       })
@@ -113,7 +129,7 @@ export abstract class PresenceManager {
       await this.client.setActivity({
         details: `Dyżurny ${dispatcher[this.currentDispatcherIndex].dispatcherName} | ${dispatcher[this.currentDispatcherIndex].stationName}`,
         state: getDispatcherStatusText(dispatcher[this.currentDispatcherIndex].dispatcherStatus),
-        largeImageKey: 'td2',
+        largeImageKey: 'td2-logo-new',
         largeImageText: 'Train Driver 2',
         smallImageKey: 'dispatcher',
         smallImageText: 'Tryb dyżurnego',
