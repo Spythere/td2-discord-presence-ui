@@ -19,8 +19,19 @@ body {
 }
 
 @font-face {
+  font-display: swap;
   font-family: 'Rubik';
-  src: url('./fonts/Rubik-Regular.ttf');
+  font-style: normal;
+  font-weight: 500;
+  src: url('./fonts/rubik-regular.woff2') format('woff2');
+}
+
+@font-face {
+  font-display: swap;
+  font-family: 'Rubik';
+  font-style: normal;
+  font-weight: 700;
+  src: url('./fonts/rubik-bold.woff2') format('woff2');
 }
 
 *,
@@ -54,7 +65,8 @@ select {
   font-size: 1em;
 }
 
-input, select {
+input,
+select {
   background-color: var(--color-background-soft);
 }
 
@@ -67,7 +79,11 @@ button.action {
   color: black;
 }
 
-button.action:hover {
+button.action:disabled {
+  opacity: 0.75;
+}
+
+button.action:not(:disabled):hover {
   background-color: #c8e8f3;
   color: black;
 }

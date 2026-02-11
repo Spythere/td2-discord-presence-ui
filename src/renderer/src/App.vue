@@ -15,7 +15,7 @@
           v-model="usernameInputValue"
           type="text"
           placeholder="Wpisz nick..."
-          :disabled="searchedUsername != ''"
+          :disabled="isPresenceActive"
           @keydown.enter="onSearchInput"
         />
 
@@ -24,20 +24,20 @@
           v-model="editorInputValue"
           type="text"
           placeholder="Wpisz nazwę scenerii..."
-          :disabled="searchedEditorValue != ''"
+          :disabled="isPresenceActive"
           @keydown.enter="onSearchInput"
         />
 
-        <select name="presence-mode" id="presence-mode" v-model="presenceMode">
+        <select name="presence-mode" id="presence-mode" v-model="presenceMode" @change="stopPresence">
           <option value="activity">Online</option>
           <option value="editor">Edytor</option>
         </select>
       </div>
 
       <div class="action-buttons">
-        <button class="action" @click="onSearchInput">Start</button>
-        <button class="action" @click="stopPresence">Stop</button>
-        <button class="action" @click="resetPresence">Reset</button>
+        <button class="action" :disabled="isPresenceActive" @click="onSearchInput">Start</button>
+        <button class="action" :disabled="!isPresenceActive" @click="stopPresence">Stop</button>
+        <button class="action" :disabled="!isPresenceActive" @click="resetData">Reset</button>
         <button class="action" @click="exitApp">Wyjdź</button>
       </div>
     </div>
@@ -51,12 +51,14 @@
         <span v-else>Połączono z klientem Discorda!</span>
       </div>
 
-      <div v-if="activityType == 'driver'" class="driver">Maszynista: {{ activityUser }}</div>
+      <div v-if="activityType == 'driver'" class="driver">Wyświetlanie Presence dla maszynisty: {{ activityUser }}</div>
 
-      <div v-else-if="activityType == 'dispatcher'" class="dispatcher">Dyżurny: {{ activityUser }}</div>
+      <div v-else-if="activityType == 'dispatcher'" class="dispatcher">
+        <b>Wyświetlanie Presence dla dyżurnego:</b> {{ activityUser }}
+      </div>
 
       <div v-else-if="activityType == 'editor'">
-        Edytor: <i>{{ searchedEditorValue }} </i>...
+        Wyświetlanie Presence w trybie edytora scenerii <i>{{ searchedEditorValue }} </i>!
       </div>
 
       <div v-else-if="activityType == 'not-found'">
@@ -71,7 +73,7 @@
 </template>
 
 <script setup lang="ts">
-import { Ref, ref } from 'vue'
+import { computed, Ref, ref, watch } from 'vue'
 import icon from '../../../resources/icon.png'
 import { version } from '../../../package.json'
 import { ActivityType, Connection, PresenceMode } from '../../shared/types/common'
@@ -89,6 +91,8 @@ const connection = ref('not-connected') as Ref<Connection>
 const activityType = ref('idle') as Ref<ActivityType>
 const activityUser = ref('')
 const errorMsg = ref('')
+
+const isPresenceActive = computed(() => activityType.value != 'idle')
 
 window.electron.ipcRenderer.on('activity', (_event, args) => {
   console.log('Activity:', args)
@@ -126,15 +130,19 @@ window.electron.ipcRenderer.on('discord-username', (_event, args) => {
 
 function onSearchInput() {
   if (presenceMode.value == 'activity') {
+    if (usernameInputValue.value.trim() == '') return
+
     searchedUsername.value = usernameInputValue.value
     window.presence.startPresence(searchedUsername.value, false)
   } else {
+    if (editorInputValue.value.trim() == '') return
+
     searchedEditorValue.value = editorInputValue.value
     window.presence.startPresence(searchedEditorValue.value, true)
   }
 }
 
-function resetPresence() {
+function resetData() {
   if (presenceMode.value == 'activity') {
     searchedUsername.value = ''
     usernameInputValue.value = ''
