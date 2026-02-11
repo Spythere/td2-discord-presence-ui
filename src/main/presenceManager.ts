@@ -56,9 +56,9 @@ export abstract class PresenceManager {
     await this.client.setActivity({
       details: 'Tryb edytora',
       state: `Edytuje scenerię: ${value}`,
-      largeImageKey: 'td2',
+      largeImageKey: 'td2-logo-new',
       largeImageText: 'Train Driver 2',
-      smallImageKey: 'driver',
+      smallImageKey: 'editor',
       smallImageText: 'Tryb edytora',
       startTimestamp: new Date(),
       buttons: [
@@ -102,7 +102,7 @@ export abstract class PresenceManager {
       await this.client.setActivity({
         details,
         state: `${stationName} ${driverPosition}`,
-        largeImageKey: 'td2',
+        largeImageKey: 'td2-logo-new',
         largeImageText: 'Train Driver 2',
         smallImageKey: 'driver',
         smallImageText: 'Tryb maszynisty',
@@ -129,7 +129,7 @@ export abstract class PresenceManager {
       await this.client.setActivity({
         details: `Dyżurny ${dispatcher[this.currentDispatcherIndex].dispatcherName} | ${dispatcher[this.currentDispatcherIndex].stationName}`,
         state: getDispatcherStatusText(dispatcher[this.currentDispatcherIndex].dispatcherStatus),
-        largeImageKey: 'td2',
+        largeImageKey: 'td2-logo-new',
         largeImageText: 'Train Driver 2',
         smallImageKey: 'dispatcher',
         smallImageText: 'Tryb dyżurnego',
