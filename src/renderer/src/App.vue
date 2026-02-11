@@ -2,10 +2,10 @@
   <div class="app-container">
     <div class="logo">
       <img :src="icon" width="70" alt="" />
-      <span>
+      <b>
         TD2 DISCORD <br />
         PRESENCE <sup style="font-size: 0.7em">v{{ version }}</sup>
-      </span>
+      </b>
     </div>
 
     <div class="input-actions">
@@ -37,7 +37,7 @@
       <div class="action-buttons">
         <button class="action" :disabled="isPresenceActive" @click="onSearchInput">Start</button>
         <button class="action" :disabled="!isPresenceActive" @click="stopPresence">Stop</button>
-        <button class="action" :disabled="!isPresenceActive" @click="resetData">Reset</button>
+        <button class="action" @click="resetData">Reset</button>
         <button class="action" @click="exitApp">Wyjdź</button>
       </div>
     </div>
@@ -48,32 +48,32 @@
 
         <span v-else-if="connection == 'not-connected'"> Brak połączenia z Discordem </span>
 
-        <span v-else>Połączono z klientem Discorda!</span>
+        <b v-else>Połączono z klientem Discorda!</b>
       </div>
 
-      <div v-if="activityType == 'driver'" class="driver">Wyświetlanie Presence dla maszynisty: {{ activityUser }}</div>
+      <div class="activity" :data-status="activityType">
+        <b v-if="activityType == 'driver'">Wyświetlanie Presence dla maszynisty: {{ activityUser }}</b>
 
-      <div v-else-if="activityType == 'dispatcher'" class="dispatcher">
-        <b>Wyświetlanie Presence dla dyżurnego:</b> {{ activityUser }}
-      </div>
+        <b v-else-if="activityType == 'dispatcher'">Wyświetlanie Presence dla dyżurnego: {{ activityUser }}</b>
 
-      <div v-else-if="activityType == 'editor'">
-        Wyświetlanie Presence w trybie edytora scenerii <i>{{ searchedEditorValue }} </i>!
-      </div>
+        <b v-else-if="activityType == 'editor'">
+          Wyświetlanie Presence w trybie edytora scenerii: <i>{{ searchedEditorValue }} </i>
+        </b>
 
-      <div v-else-if="activityType == 'not-found'">
-        Oczekiwanie na gracza <i>{{ searchedUsername }} </i>...
-      </div>
+        <div v-else-if="activityType == 'not-found'">
+          Oczekiwanie na gracza <i>{{ searchedUsername }} </i>...
+        </div>
 
-      <div v-else>
-        Wpisz {{ presenceMode == 'activity' ? 'nick TD2' : 'nazwę edytowanej scenerii' }} i wybierz "Start"!
+        <div v-else>
+          Wpisz {{ presenceMode == 'activity' ? 'nick TD2' : 'nazwę edytowanej scenerii' }} i wybierz "Start"!
+        </div>
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, Ref, ref, watch } from 'vue'
+import { computed, Ref, ref } from 'vue'
 import icon from '../../../resources/icon.png'
 import { version } from '../../../package.json'
 import { ActivityType, Connection, PresenceMode } from '../../shared/types/common'
@@ -192,13 +192,17 @@ function hideApp() {
   flex-direction: column;
 
   margin: 0 auto;
-  width: 320px;
+  width: 350px;
   gap: 1em;
 }
 
 .input-box {
   display: flex;
   gap: 0.25em;
+}
+
+.input-box input {
+  width: 100%;
 }
 
 .action-buttons {
@@ -211,6 +215,7 @@ function hideApp() {
 .presence-status {
   min-height: 60px;
   padding: 1em;
+  line-height: 2em;
 }
 
 .connection[data-connected='connected'] {
@@ -223,5 +228,25 @@ function hideApp() {
 
 .connection[data-connected='error'] {
   color: firebrick;
+}
+
+.activity[data-status='driver'] {
+  color: springgreen;
+}
+
+.activity[data-status='dispatcher'] {
+  color: springgreen;
+}
+
+.activity[data-status='editor'] {
+  color: springgreen;
+}
+
+.activity[data-status='not-found'] {
+  color: #ddd;
+}
+
+.activity[data-status='idle'] {
+  color: #ccc;
 }
 </style>
